@@ -17,22 +17,29 @@ ENV POETRY_NO_INTERACTION=1 \
     POETRY_VENV_IN_PROJECT=1 \
     POETRY_CACHE_DIR=/tmp/poetry_cache
 
+# Configura Poetry para instalar no sistema Python
+RUN poetry config virtualenvs.create false
+
 # Copia arquivos de dependências
 COPY pyproject.toml poetry.lock ./
 
-# Instala dependências (sem dependências de desenvolvimento)
-RUN poetry install --only=main && rm -rf $POETRY_CACHE_DIR
+# Instala dependências
+RUN poetry install --only=main && \
+    rm -rf $POETRY_CACHE_DIR
 
 # Copia o código da aplicação
-COPY ./app ./app
+COPY ./src ./src
+
+# Adiciona src ao PYTHONPATH
+ENV PYTHONPATH=/usr/src/app/src:$PYTHONPATH
 
 # Cria usuário não-root para segurança
 RUN adduser --disabled-password --gecos '' --shell /bin/bash user \
     && chown -R user:user /usr/src/app
 USER user
 
-# Expõe a porta (corrigido para 3001)
+# Expõe a porta
 EXPOSE 3001
 
 # Comando para executar a aplicação
-CMD ["poetry", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "3001"]
+CMD ["poetry", "run", "uvicorn", "src.server:app", "--host", "0.0.0.0", "--port", "3001"]

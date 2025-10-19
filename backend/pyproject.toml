@@ -12,6 +12,8 @@ fastapi = {extras = ["all"], version = "^0.119.0"}
 motor = {extras = ["srv"], version = "^3.7.1"}
 beanie = "^2.0.0"
 aiostream = "^0.7.1"
+pymongo = "^4.15.3"
+uvicorn = "^0.38.0"
 
 
 [build-system]
